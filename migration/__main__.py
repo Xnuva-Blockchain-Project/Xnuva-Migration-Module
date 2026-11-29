@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 import sys
 from .staging import stage
+from .discovery import discover
 from .native import convert
 from .chain_recovery import stage_chain, recover
 from .reconcile import compare
@@ -14,6 +15,9 @@ def main():
     os.umask(0o077)
     p=argparse.ArgumentParser(description="Offline XNUVA wallet conversion; never deploys wallets")
     subs=p.add_subparsers(dest="action",required=True)
+    d=subs.add_parser("discover")
+    d.add_argument("--coin",choices=["aurzola"],required=True)
+    d.add_argument("--legacy-root",type=Path)
     s=subs.add_parser("stage")
     s.add_argument("--source",type=Path,required=True)
     s.add_argument("--workspace",type=Path,required=True)
@@ -41,7 +45,9 @@ def main():
     cr.add_argument("--chainwork",required=True)
     cr.add_argument("--timeout",type=int,default=7200)
     a=p.parse_args()
-    if a.action=="stage":
+    if a.action=="discover":
+        print(json.dumps(discover(a.coin,legacy_root=a.legacy_root),indent=2))
+    elif a.action=="stage":
         stage(a.source,a.workspace,a.name)
         print("Staged verified copy; original preserved.")
     elif a.action=="convert":
