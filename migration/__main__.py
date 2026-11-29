@@ -6,6 +6,7 @@ from pathlib import Path
 import sys
 from .staging import stage
 from .native import convert
+from .chain_recovery import stage_chain, recover
 from .reconcile import compare
 from .staging import write_manifest
 
@@ -27,6 +28,18 @@ def main():
     r.add_argument("--legacy",type=Path,required=True)
     r.add_argument("--modern",type=Path,required=True)
     r.add_argument("--report",type=Path,required=True)
+    cs=subs.add_parser("chain-stage")
+    cs.add_argument("--source",type=Path,required=True)
+    cs.add_argument("--workspace",type=Path,required=True)
+    cs.add_argument("--confirm-offline-backup",action="store_true",required=True)
+    cr=subs.add_parser("chain-recover")
+    cr.add_argument("--coin",choices=["aurzola"],required=True)
+    cr.add_argument("--workspace",type=Path,required=True)
+    cr.add_argument("--daemon",type=Path,required=True)
+    cr.add_argument("--height",type=int,required=True)
+    cr.add_argument("--tip",required=True)
+    cr.add_argument("--chainwork",required=True)
+    cr.add_argument("--timeout",type=int,default=7200)
     a=p.parse_args()
     if a.action=="stage":
         stage(a.source,a.workspace,a.name)
@@ -34,6 +47,12 @@ def main():
     elif a.action=="convert":
         convert(a.workspace,a.daemon,encrypted=a.encrypted)
         print("Native conversion complete; independent balance and ownership qualification required.")
+    elif a.action=="chain-stage":
+        stage_chain(a.source,a.workspace,confirmed_offline=a.confirm_offline_backup)
+        print("Block archive staged; original preserved.")
+    elif a.action=="chain-recover":
+        recover(a.workspace,a.daemon,a.height,a.tip,a.chainwork,timeout=a.timeout)
+        print("Native replay verified at expected tip; live qualification still required.")
     else:
         report=compare(json.loads(a.legacy.read_text()),json.loads(a.modern.read_text()))
         write_manifest(a.report,report)
