@@ -35,3 +35,12 @@ transaction IDs, owned scripts, UTXOs, mature/immature credits, encryption and
 signing capability at a common canonical tip. Verify recovery and rollback.
 Preserve original wallet and installation; require explicit deployment consent.
 No change to genesis, monetary policy, network rules or balances is authorised.
+
+## B-tree version 10 compatibility
+
+When the native reader rejects a historical version-10 wallet from Berkeley DB
+6.2, use the separate offline record bridge documented in
+[MIG-003](BDB-V10-COMPATIBILITY.md). Its version-9 compatibility copy feeds
+this same native descriptor SQLite conversion path. The historical Hopium
+same-tip conversion and reconciliation have passed; the limits of the
+qualification and private operator procedure are documented there.
